@@ -1,0 +1,16 @@
+{
+  "name": "discord-status-spoofer",
+  "version": "1.0.0",
+  "description": "Spoof your Discord playing status without logging in",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-packager . \"Discord Status Spoofer\" --platform=win32 --arch=x64 --out=dist --overwrite"
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-packager": "^17.1.2"
+  }
+}

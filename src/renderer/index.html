@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data:;">
+  <title>Discord Status Spoofer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Setup Wizard (shown first time) -->
+    <div id="setupWizard" class="setup-wizard">
+      <h1>Setup Discord Status Spoofer</h1>
+      <p class="setup-intro">Create a fake application to spoof your Discord status</p>
+      
+      <div class="setup-steps">
+        <div class="step">
+          <span class="step-num">1</span>
+          <span>Open <a href="#" id="openDevPortal">Discord Developer Portal</a></span>
+        </div>
+        <div class="step">
+          <span class="step-num">2</span>
+          <span>Click <strong>New Application</strong> in the top right</span>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <span>Name it whatever you want (this is shown as "Playing ...")</span>
+        </div>
+        <div class="step">
+          <span class="step-num">4</span>
+          <span>Copy the <strong>Application ID</strong> and paste it below</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="setupAppId">Application ID</label>
+        <input type="text" id="setupAppId" placeholder="e.g. 123456789012345678">
+      </div>
+      
+      <button id="setupSaveBtn" class="btn btn-primary btn-full">Save & Continue</button>
+      <p class="setup-note">You only need to do this once</p>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="main-app" style="display: none;">
+      <header>
+        <h1><img src="icon.png" style="width:28px;height:28px;border-radius:50%;object-fit:contain;"> Discord Status Spoofer</h1>
+        <div class="connection-status" id="connectionStatus">
+          <span class="status-dot"></span>
+          <span class="status-text">Offline</span>
+        </div>
+      </header>
+
+      <!-- Status Message -->
+      <div id="statusMessage" class="status-message"></div>
+
+      <!-- Connection Buttons -->
+      <div class="connection-buttons">
+        <button id="connectBtn" class="btn btn-primary">Connect</button>
+        <button id="disconnectBtn" class="btn btn-secondary" disabled>Disconnect</button>
+      </div>
+
+      <!-- App ID Display -->
+      <div class="app-id-display">
+        <span>Application ID</span>
+        <span class="id-value" id="displayAppId">—</span>
+        <button id="changeIdBtn" class="btn btn-secondary btn-small">Change</button>
+      </div>
+
+      <!-- Live Preview -->
+      <div class="preview-card">
+        <h2>Preview</h2>
+        <div class="preview-content">
+          <div class="preview-image" id="previewImage">
+            <span>Image</span>
+          </div>
+          <div class="preview-text">
+            <div class="preview-name"><span class="playing">Playing</span> <span id="previewName">—</span></div>
+            <div class="preview-details" id="previewDetails">—</div>
+            <div class="preview-state" id="previewState">—</div>
+            <div class="preview-time" id="previewTime"><span class="game-icon"></span>0:00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Presets -->
+      <div class="section">
+        <div class="section-header">
+          <h2>Presets</h2>
+          <div style="display: flex; gap: 8px;">
+            <button id="togglePresetsBtn" class="btn btn-secondary btn-small" disabled>
+              <span id="toggleIcon">▼</span> <span id="presetCount">0</span>
+            </button>
+            <button id="savePresetBtn" class="btn btn-primary btn-small">Save</button>
+          </div>
+        </div>
+        <div class="preset-dropdown" id="presetDropdown" style="display: none;">
+          <div class="preset-grid" id="presetList">
+            <p class="empty-state">No presets saved yet. Click Save to add one.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Activity Configuration -->
+      <div class="section">
+        <h2>Activity</h2>
+        
+        <div class="form-group">
+          <label for="activityName">Activity Name</label>
+          <input type="text" id="activityName" placeholder="Shows as 'Playing ...'">
+        </div>
+
+        <div class="form-group">
+          <label for="details">Details</label>
+          <input type="text" id="details" placeholder="First line of text">
+        </div>
+
+        <div class="form-group">
+          <label for="state">State</label>
+          <input type="text" id="state" placeholder="Second line of text">
+        </div>
+
+        <div class="checkbox-group">
+          <label>
+            <input type="checkbox" id="showElapsed">
+            Show elapsed time
+          </label>
+        </div>
+        
+        <div id="timeOptions" style="display: none; margin-top: 12px; padding: 12px; background: var(--background-tertiary); border-radius: var(--radius-md);">
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label>Start Time</label>
+            <select id="timeMode" style="width: 100%; padding: 10px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: var(--radius-md); color: var(--text-normal); font-size: 14px;">
+              <option value="now">Now (starts counting from 0)</option>
+              <option value="custom">Custom (spoof time played)</option>
+            </select>
+          </div>
+          <div id="customTimeInputs" style="display: none;">
+            <div style="display: flex; gap: 12px;">
+              <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <label for="elapsedHours">Hours</label>
+                <input type="number" id="elapsedHours" min="0" max="999" value="0" style="width: 100%;">
+              </div>
+              <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <label for="elapsedMinutes">Minutes</label>
+                <input type="number" id="elapsedMinutes" min="0" max="59" value="0" style="width: 100%;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Images -->
+      <div class="section">
+        <h2>Images</h2>
+        <p class="help-text">Use a direct image URL (like imgur) or an asset key from Developer Portal</p>
+        
+        <div class="form-group">
+          <label for="largeImage">Large Image</label>
+          <input type="text" id="largeImage" placeholder="https://... or asset_name">
+        </div>
+        <div class="form-group">
+          <label for="largeText">Large Image Hover Text</label>
+          <input type="text" id="largeText" placeholder="Text shown on hover">
+        </div>
+
+        <div class="form-group">
+          <label for="smallImage">Small Image</label>
+          <input type="text" id="smallImage" placeholder="https://... or asset_name">
+        </div>
+        <div class="form-group">
+          <label for="smallText">Small Image Hover Text</label>
+          <input type="text" id="smallText" placeholder="Text shown on hover">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Buttons -->
+      <div class="section">
+        <h2>Buttons <span class="note">(Visible to others only)</span></h2>
+        <p class="help-text">Buttons appear on your profile for others to click</p>
+        
+        <div class="button-config">
+          <div class="form-group">
+            <label for="button1Label">Button 1 Text</label>
+            <input type="text" id="button1Label" placeholder="e.g. Join Server">
+          </div>
+          <div class="form-group">
+            <label for="button1Url">Button 1 URL</label>
+            <input type="text" id="button1Url" placeholder="https://discord.gg/...">
+          </div>
+        </div>
+        
+        <div class="button-config">
+          <div class="form-group">
+            <label for="button2Label">Button 2 Text</label>
+            <input type="text" id="button2Label" placeholder="e.g. Watch Stream">
+          </div>
+          <div class="form-group">
+            <label for="button2Url">Button 2 URL</label>
+            <input type="text" id="button2Url" placeholder="https://twitch.tv/...">
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button id="updateBtn" class="btn btn-primary" disabled>Update Status</button>
+        <button id="clearBtn" class="btn btn-secondary" disabled>Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
