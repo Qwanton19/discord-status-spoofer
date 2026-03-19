@@ -82,9 +82,6 @@ For images in your status, you have two options:
 
 **Note:** GIFs don't animate in Rich Presence - they show as static images.
 
-## Buttons
-
-Buttons appear on your profile for **other people** to click. You cannot see your own buttons (this is a Discord limitation, not a bug with this app).
 
 ## Troubleshooting
 
